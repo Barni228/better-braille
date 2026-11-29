@@ -43,6 +43,7 @@
   let notice = $state('')
   let historySize = $state({ undo: 0, redo: 0 })
   let paper = $state<HTMLElement>()
+  let pasteBox = $state<HTMLTextAreaElement>()
   /** The mistake explained in the popup. Pinned = opened from the keyboard or a button, so it
    *  stays until dismissed; otherwise it follows the mouse. */
   let popup = $state<{ start: number; pinned: boolean } | null>(null)
@@ -281,10 +282,21 @@
   }
 
   function onPaste(e: ClipboardEvent) {
-    const text = e.clipboardData?.getData('text/plain')
-    if (text === undefined) return
     e.preventDefault()
-    pasteText(text)
+    pasteText(e.clipboardData?.getData('text/plain') ?? '')
+    endPaste()
+  }
+
+  /** Firefox only pastes into something editable, and the page isn't, so Ctrl+V lends the
+   *  focus to a hidden text box for the paste (see onPaste), then takes it back. */
+  function catchPaste() {
+    pasteBox?.focus({ preventScroll: true })
+  }
+
+  function endPaste() {
+    if (!pasteBox || document.activeElement !== pasteBox) return
+    pasteBox.value = ''
+    paper?.focus({ preventScroll: true })
   }
 
   async function pasteFromClipboard() {
@@ -467,6 +479,9 @@
       case 'x':
         copySelection(key === 'x')
         return // The browser now fires a copy or cut event.
+      case 'v':
+        catchPaste()
+        return // The browser now pastes into the hidden box.
       default:
         return
     }
@@ -606,6 +621,9 @@
       </button>
     </div>
   </header>
+
+  <textarea class="paste-box" bind:this={pasteBox} tabindex="-1" aria-hidden="true" onpaste={onPaste} onkeyup={endPaste}
+  ></textarea>
 
   <main class="workspace" class:no-sidebar={!settings.showSidebar}>
     <section class="editor">
@@ -1081,6 +1099,21 @@
   textarea {
     resize: vertical;
     min-height: 120px;
+  }
+
+  /* Only focused for a moment, while Ctrl+V pastes into it (see catchPaste). */
+  .paste-box {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    resize: none;
   }
 
   .status {
