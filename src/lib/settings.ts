@@ -1,7 +1,11 @@
 import { BRAILLE_CODES } from './codes'
 import type { ExportFormat } from './export'
 
+/** 'auto' follows the browser's light or dark mode. */
+export type Theme = 'auto' | 'light' | 'dark'
+
 export interface Settings {
+  theme: Theme
   cellsPerLine: number
   linesPerPage: number
   pageBreaks: boolean
@@ -26,6 +30,7 @@ export const LIMITS = {
 } as const
 
 export const DEFAULT_SETTINGS: Settings = {
+  theme: 'auto',
   cellsPerLine: 40,
   linesPerPage: 25,
   pageBreaks: true,
@@ -53,6 +58,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     s[key] = typeof s[key] === 'boolean' ? s[key] : DEFAULT_SETTINGS[key]
   }
   if (!BRAILLE_CODES.some((c) => c.id === s.code)) s.code = DEFAULT_SETTINGS.code
+  if (s.theme !== 'auto' && s.theme !== 'light' && s.theme !== 'dark') s.theme = DEFAULT_SETTINGS.theme
   if (s.exportFormat !== 'unicode' && s.exportFormat !== 'ascii') s.exportFormat = DEFAULT_SETTINGS.exportFormat
   return s
 }

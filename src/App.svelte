@@ -12,7 +12,7 @@
   import { copyText, downloadText, exportText, importText } from './lib/export'
   import { layout, locate } from './lib/layout'
   import { translate } from './lib/louis'
-  import { LIMITS, sanitizeSettings } from './lib/settings'
+  import { LIMITS, sanitizeSettings, type Theme } from './lib/settings'
   import { load, save } from './lib/storage'
   import { guessPunctuation, toParagraphs } from './lib/text'
 
@@ -20,6 +20,12 @@
     doc: string
     cursor: number
   }
+
+  const THEMES: { id: Theme; label: string }[] = [
+    { id: 'auto', label: 'Theme: same as the browser' },
+    { id: 'light', label: 'Theme: light' },
+    { id: 'dark', label: 'Theme: dark' },
+  ]
 
   const baseUrl = import.meta.env.BASE_URL
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -144,6 +150,11 @@
   })
 
   $effect(() => save('settings', { ...settings }))
+  // Auto leaves the attribute off, so the page follows the browser (see app.css).
+  $effect(() => {
+    if (settings.theme === 'auto') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = settings.theme
+  })
   $effect(() => {
     const value = doc
     const timer = setTimeout(() => save('doc', value), 300)
@@ -606,6 +617,41 @@
       <button class="ghost" onclick={redo} disabled={historySize.redo === 0} title="Redo (Ctrl+Shift+Z)">Redo</button>
       <button class="ghost danger" onclick={clearAll} disabled={doc.length === 0}>Clear</button>
       <span class="divider" aria-hidden="true"></span>
+      <div class="segmented theme" role="radiogroup" aria-label="Theme">
+        {#each THEMES as theme (theme.id)}
+          <button
+            role="radio"
+            aria-checked={settings.theme === theme.id}
+            aria-label={theme.label}
+            title={theme.label}
+            onclick={() => (settings.theme = theme.id)}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              {#if theme.id === 'auto'}
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              {:else if theme.id === 'light'}
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                />
+              {:else}
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              {/if}
+            </svg>
+          </button>
+        {/each}
+      </div>
       <button
         class="ghost panel-toggle"
         onclick={() => (settings.showSidebar = !settings.showSidebar)}
@@ -967,6 +1013,15 @@
     width: 1px;
     margin: 6px 4px;
     background: var(--border);
+  }
+
+  .theme {
+    align-self: center;
+    margin-right: 4px;
+  }
+
+  .theme button {
+    padding: 4px 8px;
   }
 
   .panel-toggle[aria-pressed='true'] {
