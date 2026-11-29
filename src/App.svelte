@@ -12,7 +12,7 @@
   import { copyText, downloadText, exportText, importText } from './lib/export'
   import { layout, locate } from './lib/layout'
   import { translate } from './lib/louis'
-  import { LIMITS, sanitizeSettings, type Theme } from './lib/settings'
+  import { DEFAULT_SETTINGS, LIMITS, sanitizeSettings, type Theme } from './lib/settings'
   import { load, save } from './lib/storage'
   import { guessPunctuation, toParagraphs } from './lib/text'
 
@@ -570,6 +570,13 @@
     downloadText(exportedText(), `${name}-${settings.exportFormat}.txt`)
   }
 
+  /** Puts every setting back to its default. Your braille and the print text stay. */
+  function resetSettings() {
+    if (!confirm('Reset all settings to their defaults? Your braille and the print text are kept.')) return
+    Object.assign(settings, DEFAULT_SETTINGS)
+    flash('Settings reset')
+  }
+
   const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`
 </script>
 
@@ -911,6 +918,8 @@
           >
         </div>
       </section>
+
+      <button class="ghost danger small reset" onclick={resetSettings}>Reset all settings</button>
     </aside>
     {/if}
   </main>
@@ -1204,6 +1213,12 @@
   .row {
     display: flex;
     gap: 8px;
+  }
+
+  .reset {
+    align-self: center;
+    flex: none;
+    color: var(--muted);
   }
 
   .row button {
