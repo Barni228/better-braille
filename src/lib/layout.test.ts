@@ -44,8 +44,20 @@ describe('exportText', () => {
   it('keeps the page layout with form feeds between pages', () => {
     const doc = '⠁⠁⠁⠁ ⠃⠃⠃⠃ ⠉⠉⠉\f\t⠙'
     const pages = layout(doc, opts)
-    expect(exportText(doc, pages, 'ascii', true)).toBe('AAAA BBBB\nCCC\n\f    D\n')
-    expect(exportText(doc, pages, 'unicode', true)).toBe('⠁⠁⠁⠁⠀⠃⠃⠃⠃\n⠉⠉⠉\n\f⠀⠀⠀⠀⠙\n')
-    expect(exportText(doc, pages, 'ascii', false)).toBe('AAAA BBBB CCC\f\tD')
+    const as = (format: 'unicode' | 'ascii', keepLayout: boolean) => exportText(doc, pages, { format, keepLayout, keepTabs: true })
+    expect(as('ascii', true)).toBe('AAAA BBBB\nCCC\n\f    D\n')
+    expect(as('unicode', true)).toBe('⠁⠁⠁⠁⠀⠃⠃⠃⠃\n⠉⠉⠉\n\f⠀⠀⠀⠀⠙\n')
+    expect(as('ascii', false)).toBe('AAAA BBBB CCC\f\tD')
+  })
+
+  it('turns tabs into the spaces they take up on the page', () => {
+    // A tab after one cell, a tab at the start of a line, and a tab at the right margin.
+    const doc = '⠁\t⠃\n\t⠉\n⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁\t⠃'
+    const pages = layout(doc, opts)
+    const options = { format: 'ascii', keepLayout: false, keepTabs: false } as const
+    expect(exportText(doc, pages, options)).toBe('A   B\n    C\nAAAAAAAAAA B')
+    expect(exportText(doc, pages, { ...options, format: 'unicode' })).toBe('⠁   ⠃\n    ⠉\n⠁⠁⠁⠁⠁⠁⠁⠁⠁⠁ ⠃')
+    expect(exportText(doc, pages, { ...options, start: 1, end: 5 })).toBe('   B\n    ')
+    expect(exportText(doc, pages, { ...options, keepTabs: true, start: 1, end: 5 })).toBe('\tB\n\t')
   })
 })

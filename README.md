@@ -14,7 +14,7 @@ Type braille on a normal keyboard and check it against the print text.
   a braille page, and you can add manual page breaks.
 - **Copy or save** what you typed, or the correct braille, as Unicode braille (`⠃⠗⠇`) or as
   Braille ASCII (`BRL`, for braille fonts and `.brf` files), with or without the line and page
-  breaks, and **paste** either format back in later. The Copy and Save buttons take whichever
+  breaks, with tabs turned into spaces or kept, and **paste** either format back in later. The Copy and Save buttons take whichever
   braille is on screen; the label next to them says which.
 - **Works offline** and can be installed as an app. Everything stays in your browser.
 
@@ -52,8 +52,9 @@ On Windows, [`tools/type_braille.ahk`](tools/type_braille.ahk) ([AutoHotkey](htt
 v2) types braille copied from here into any app that takes six-key chords: copy the braille
 (yours or the correct one, Unicode or Braille ASCII), click into the other app and press
 `PageDown`. `Esc` stops it. Spaces, line breaks and tabs are typed too, and page breaks as
-`Ctrl`+`Enter`. Copy without line and page breaks if the other app wraps lines itself. The
-key, the timing and the page break keys are set at the top of the script.
+`Ctrl`+`Enter`. Copy without line and page breaks if the other app wraps lines itself. Tabs
+are copied as spaces unless you turn on "Keep tabs". The key, the timing and the page break
+keys are set at the top of the script.
 
 ## Develop
 

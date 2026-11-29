@@ -20,6 +20,7 @@ export interface Settings {
   showMistakes: boolean
   exportFormat: ExportFormat
   exportLayout: boolean
+  exportTabs: boolean
 }
 
 export const LIMITS = {
@@ -45,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showMistakes: true,
   exportFormat: 'unicode',
   exportLayout: true,
+  exportTabs: false,
 }
 
 /** Settings from storage, with anything missing or out of range replaced by defaults. */
@@ -54,7 +56,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     const v = Number(s[key])
     s[key] = Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : DEFAULT_SETTINGS[key]
   }
-  for (const key of ['pageBreaks', 'showEmptyDots', 'showMarks', 'rejoinHyphens', 'guessPunctuation', 'showSidebar', 'showMistakes', 'exportLayout'] as const) {
+  for (const key of ['pageBreaks', 'showEmptyDots', 'showMarks', 'rejoinHyphens', 'guessPunctuation', 'showSidebar', 'showMistakes', 'exportLayout', 'exportTabs'] as const) {
     s[key] = typeof s[key] === 'boolean' ? s[key] : DEFAULT_SETTINGS[key]
   }
   if (!BRAILLE_CODES.some((c) => c.id === s.code)) s.code = DEFAULT_SETTINGS.code

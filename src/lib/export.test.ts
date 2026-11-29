@@ -6,18 +6,22 @@ const opts = { cellsPerLine: 10, linesPerPage: 3, pageBreaks: true, tabWidth: 4 
 const doc = '⠠⠁⠁⠁ ⠃⠃⠃⠃ ⠉⠉⠉\n⠙\f\t⠼⠁⠃'
 const formats = ['unicode', 'ascii'] as const
 
+const copy = (text: string, format: (typeof formats)[number], keepLayout: boolean, keepTabs = true) =>
+  exportText(text, layout(text, opts), { format, keepLayout, keepTabs })
+
 describe('importText', () => {
   it('pastes back text copied without layout exactly', () => {
     for (const format of formats) {
-      expect(importText(exportText(doc, layout(doc, opts), format, false))).toEqual({ doc, format, skipped: 0 })
+      expect(importText(copy(doc, format, false))).toEqual({ doc, format, skipped: 0 })
     }
   })
 
-  it('pastes back text copied with layout so it looks the same', () => {
-    const shown = exportText(doc, layout(doc, opts), 'unicode', true)
+  it('pastes back text copied with layout, or with tabs as spaces, so it looks the same', () => {
+    const shown = copy(doc, 'unicode', true)
     for (const format of formats) {
-      const pasted = importText(exportText(doc, layout(doc, opts), format, true)).doc
-      expect(exportText(pasted, layout(pasted, opts), 'unicode', true)).toBe(shown)
+      for (const pasted of [importText(copy(doc, format, true)).doc, importText(copy(doc, format, false, false)).doc]) {
+        expect(copy(pasted, 'unicode', true)).toBe(shown)
+      }
     }
   })
 

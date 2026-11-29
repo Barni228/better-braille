@@ -241,7 +241,12 @@
   // Ctrl/Cmd+C and X copy the selection on screen in the format chosen under "Copy or save".
   // Only your braille can be cut.
   const selectedText = () =>
-    exportText(shown.doc.slice(shown.selection.start, shown.selection.end), [], settings.exportFormat, false)
+    exportText(shown.doc, shown.pages, {
+      format: settings.exportFormat,
+      keepLayout: false,
+      keepTabs: settings.exportTabs,
+      ...shown.selection,
+    })
   let clipboardEventSeen = false
 
   /** Lets the browser fire its copy/cut event (see onClipboard); if it doesn't, copies directly. */
@@ -559,7 +564,12 @@
   }
 
   // The Copy and Save buttons take all of the braille on screen: yours or the correct one.
-  const exportedText = () => exportText(shown.doc, shown.pages, settings.exportFormat, settings.exportLayout)
+  const exportedText = () =>
+    exportText(shown.doc, shown.pages, {
+      format: settings.exportFormat,
+      keepLayout: settings.exportLayout,
+      keepTabs: settings.exportTabs,
+    })
 
   async function copyExport() {
     flash((await copyText(exportedText())) ? `Copied ${shown.name}` : 'Could not copy')
@@ -908,6 +918,13 @@
         <label class="check">
           <input type="checkbox" bind:checked={settings.exportLayout} />
           <span>Keep line and page breaks</span>
+        </label>
+        <label
+          class="check"
+          title="When off, each tab becomes the spaces it takes up on the page, also for Ctrl+C. Copy and Save always do this when line and page breaks are kept."
+        >
+          <input type="checkbox" bind:checked={settings.exportTabs} />
+          <span>Keep tabs</span>
         </label>
         <div class="row">
           <button class="primary" onclick={copyExport} disabled={shown.doc.length === 0} title="Copy all of {shown.name}"

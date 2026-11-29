@@ -3,14 +3,43 @@ import type { Page } from './layout'
 
 export type ExportFormat = 'unicode' | 'ascii'
 
+export interface ExportOptions {
+  format: ExportFormat
+  /** Break lines and pages exactly as shown. Always takes the whole document. */
+  keepLayout: boolean
+  /** Keep tab characters, instead of the spaces they take up on the page. */
+  keepTabs: boolean
+  /** Only this part of the document (without `keepLayout`). */
+  start?: number
+  end?: number
+}
+
 /**
  * Text for copying or saving. With `keepLayout`, lines are broken exactly as shown, tabs
  * become blank cells and pages are separated by a form feed (like a .brf file). Without it,
- * the text is exported as typed.
+ * the text is exported as typed, except that tabs become spaces unless `keepTabs` is set.
+ * `pages` is the layout of `doc`.
  */
-export function exportText(doc: string, pages: Page[], format: ExportFormat, keepLayout: boolean): string {
-  const text = keepLayout ? pagesToText(pages, format === 'unicode' ? BLANK_CELL : ' ') : doc
+export function exportText(doc: string, pages: Page[], options: ExportOptions): string {
+  const { format, keepLayout, keepTabs, start = 0, end = doc.length } = options
+  let text: string
+  if (keepLayout) text = pagesToText(pages, format === 'unicode' ? BLANK_CELL : ' ')
+  else if (keepTabs) text = doc.slice(start, end)
+  else text = tabsToSpaces(doc, pages, start, end)
   return format === 'ascii' ? toBrailleAscii(text) : text
+}
+
+/** Part of `doc` with each tab replaced by as many spaces as it takes up on the page. A tab
+ *  at the right margin takes up nothing there, but still becomes one space so the words on
+ *  either side stay apart. */
+function tabsToSpaces(doc: string, pages: Page[], start: number, end: number): string {
+  const widths = new Map<number, number>()
+  for (const page of pages) {
+    for (const line of page.lines) {
+      for (const item of line.items) if (item.kind === 'tab') widths.set(item.index, item.width)
+    }
+  }
+  return doc.slice(start, end).replace(/\t/g, (_, offset: number) => ' '.repeat(Math.max(1, widths.get(start + offset) ?? 1)))
 }
 
 function pagesToText(pages: Page[], blank: string): string {
