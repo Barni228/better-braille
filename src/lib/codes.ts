@@ -8,6 +8,9 @@ export interface BrailleCode {
   table: string
   /** How the table wants single quotes written; see guessPunctuation(). */
   quotes: QuoteStyle
+  /** Translate codes like postal codes on their own, so they never join a capitals passage;
+   *  see splitAtCodes(). */
+  splitCodes?: boolean
 }
 
 export const BRAILLE_CODES = codes as readonly BrailleCode[]

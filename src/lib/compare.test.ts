@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { describeMistake, findMistakes, mistakeNear } from './compare'
-import { guessPunctuation, toParagraphs } from './text'
+import { guessPunctuation, splitAtCodes, toParagraphs } from './text'
 
 describe('findMistakes', () => {
   const expected = '⠠⠮ ⠟⠅ ⠃⠗⠪⠝ ⠋⠕⠭'
@@ -80,5 +80,18 @@ describe('guessPunctuation', () => {
 
   it('uses straight quotes for codes whose table guesses them itself', () => {
     expect(guessPunctuation('‘hi’ it’s - ok', 'straight')).toBe("'hi' it's – ok")
+  })
+})
+
+describe('splitAtCodes', () => {
+  it('puts each postal code on its own', () => {
+    expect(splitAtCodes('Toronto, ON K1A 0B1')).toEqual(['Toronto, ON', 'K1A', '0B1'])
+    expect(splitAtCodes('Ottawa, ON (K1A 0B1), Canada.')).toEqual(['Ottawa, ON', '(K1A', '0B1),', 'Canada.'])
+    expect(splitAtCodes('THE 3D PRINTER IS BROKEN')).toEqual(['THE', '3D', 'PRINTER IS BROKEN'])
+  })
+
+  it('keeps words with numbers and plain text together', () => {
+    expect(splitAtCodes('THE COVID-19 PANDEMIC, 1st MP3 4th')).toEqual(['THE COVID-19 PANDEMIC, 1st MP3 4th'])
+    expect(splitAtCodes('No codes here.')).toEqual(['No codes here.'])
   })
 })

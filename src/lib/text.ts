@@ -12,6 +12,32 @@ export function toParagraphs(text: string, rejoinHyphens: boolean): string[] {
     .filter((p) => p.length > 0)
 }
 
+/** A code like K1A or 4B: digits and capital letters, with no two letters in a row. */
+const isCode = (word: string) => /\p{N}/u.test(word) && /\p{Lu}/u.test(word) && !/\p{L}{2}/u.test(word)
+
+/**
+ * Splits a paragraph (single spaces, as from toParagraphs) into pieces for liblouis to
+ * translate one by one, with each code like a postal code ("ON K1A 0B1") on its own. Translated
+ * together, liblouis counts the codes as capitalized words and puts "ON K1A 0B1" in a capitals
+ * passage. On their own, ON gets a capitalized word indicator and each letter of the codes a
+ * capital indicator, which also makes grade 1 indicators after the digits unneeded (UEB).
+ */
+export function splitAtCodes(paragraph: string): string[] {
+  const pieces: string[] = []
+  let words: string[] = []
+  for (const word of paragraph.split(' ')) {
+    if (!isCode(word)) {
+      words.push(word)
+      continue
+    }
+    if (words.length > 0) pieces.push(words.join(' '))
+    pieces.push(word)
+    words = []
+  }
+  if (words.length > 0) pieces.push(words.join(' '))
+  return pieces
+}
+
 /** How a braille code's liblouis table wants single quotes written to translate them correctly. */
 export type QuoteStyle = 'curly' | 'straight'
 

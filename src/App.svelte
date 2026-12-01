@@ -14,7 +14,7 @@
   import { translate } from './lib/louis'
   import { DEFAULT_SETTINGS, LIMITS, sanitizeSettings, type Theme } from './lib/settings'
   import { load, save } from './lib/storage'
-  import { guessPunctuation, toParagraphs } from './lib/text'
+  import { guessPunctuation, splitAtCodes, toParagraphs } from './lib/text'
 
   interface Snapshot {
     doc: string
@@ -121,6 +121,7 @@
     const code = BRAILLE_CODES.find((c) => c.id === settings.code) ?? BRAILLE_CODES[0]
     let paragraphs = toParagraphs(source, settings.rejoinHyphens)
     if (settings.guessPunctuation) paragraphs = paragraphs.map((p) => guessPunctuation(p, code.quotes))
+    const pieces = paragraphs.map((p) => (code.splitCodes ? splitAtCodes(p) : [p]))
     const table = code.table
     if (paragraphs.length === 0) {
       expected = null
@@ -132,7 +133,7 @@
     translating = true
     const timer = setTimeout(async () => {
       try {
-        const result = await translate(table, paragraphs)
+        const result = await translate(table, pieces)
         if (cancelled) return
         expected = result.braille
         louisVersion = result.version

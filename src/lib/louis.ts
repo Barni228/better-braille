@@ -1,5 +1,7 @@
 // Main-thread client for the liblouis worker. liblouis is loaded on first use.
 
+import { BLANK_CELL } from './braille'
+
 interface Pending {
   resolve: (value: unknown) => void
   reject: (error: Error) => void
@@ -60,8 +62,13 @@ function start(): Promise<string> {
   return ready
 }
 
-/** Translates print paragraphs to Unicode braille with a liblouis table (e.g. "en-ueb-g2.ctb"). */
-export async function translate(table: string, paragraphs: string[]): Promise<{ braille: string[]; version: string }> {
+/** Translates print paragraphs to Unicode braille with a liblouis table (e.g. "en-ueb-g2.ctb").
+ *  Each paragraph is given as pieces that were separated by spaces (see splitAtCodes()); they
+ *  are translated one by one and joined with blank cells. */
+export async function translate(table: string, paragraphs: string[][]): Promise<{ braille: string[]; version: string }> {
   const version = await start()
-  return { braille: await call<string[]>({ type: 'translate', table, paragraphs }), version }
+  const pieces = await call<string[]>({ type: 'translate', table, paragraphs: paragraphs.flat() })
+  let next = 0
+  const braille = paragraphs.map((p) => pieces.slice(next, (next += p.length)).join(BLANK_CELL))
+  return { braille, version }
 }
