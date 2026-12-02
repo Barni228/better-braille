@@ -28,6 +28,7 @@
   ]
 
   const baseUrl = import.meta.env.BASE_URL
+  const appVersion = __APP_VERSION__
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
   const savedDoc = load('doc')
   const savedSource = load('source')
@@ -938,6 +939,7 @@
       </section>
 
       <button class="ghost danger small reset" onclick={resetSettings}>Reset all settings</button>
+      <p class="version">Better Braille v{appVersion}</p>
     </aside>
     {/if}
   </main>
@@ -1236,6 +1238,13 @@
   .reset {
     align-self: center;
     flex: none;
+    color: var(--muted);
+  }
+
+  .version {
+    margin: -6px 0 0;
+    text-align: center;
+    font-size: 12px;
     color: var(--muted);
   }
 

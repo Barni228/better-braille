@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// The app shows its version from package.json, which `npm version` bumps.
+const { version } = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8'))
 
 // GitHub Pages serves a project site from /<repo-name>/, so the deploy workflow sets
 // BASE_PATH. Locally the app runs at /.
@@ -12,6 +16,7 @@ const allowedHosts = ['.local']
 
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(version) },
   server: { allowedHosts },
   preview: { allowedHosts },
   plugins: [
